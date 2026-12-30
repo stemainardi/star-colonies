@@ -44,7 +44,7 @@ html, body { margin: 0; height: 100%; background: #0a0612; }
 'use strict';
 {
   const LOCK = {"iter":1000000,"salt":"1z13AcK/LpC72Xm9J4+Wdw==","key":"Ew89Hycb12zQNKRK9dYHulcG8lPe0ZsLUyUVULubx72x3gLUlf15wpLsLskW8vfbmXEKNWxyrlF2Ga2T"};
-  const CORE = '4bcac2d03467eceb5582.bin', $ = id => document.getElementById(id), msg = (t, no) => { $('msg').textContent = t; $('msg').className = no ? 'no' : ''; };
+  const CORE = 'daceb6563f774331fd63.bin', $ = id => document.getElementById(id), msg = (t, no) => { $('msg').textContent = t; $('msg').className = no ? 'no' : ''; };
   const un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), te = new TextEncoder();
   const get = async id => { for (let i = 0; ; i++) try { const r = await fetch('dati/' + id); if (!r.ok) throw Error(r.status); return new Uint8Array(await r.arrayBuffer()); } catch (e) { if (i > 1) throw e; await new Promise(k => setTimeout(k, 800 * (i + 1))); } };
   const dec = (key, u, name) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12), additionalData: te.encode(name) }, key, u.subarray(12));
@@ -70,7 +70,7 @@ html, body { margin: 0; height: 100%; background: #0a0612; }
   function start(key, G) {
     const url = {}, film = {}; for (const f in G.img) url[f] = URL.createObjectURL(new Blob([un(G.img[f])], { type: 'image/webp' }));
     const getFilm = f => film[f] = film[f] || get(G.files[f]).then(u => dec(key, u, G.files[f])).then(b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' }))).catch(e => { delete film[f]; throw e; });
-    window.SC = { img: f => url[f] || '', video(v, f) { getFilm(f).then(u => { v.src = u; }, () => v.dispatchEvent(new Event('error'))); } };
+    window.SC = { img: f => url[f] || '', video(v, f) { getFilm(f).then(u => { v.src = u; }, () => { v.src = 'data:,'; }); } };
     $('pw').blur(); $('porta').remove(); $('portaCss').remove();
     const st = document.createElement('style'); st.textContent = G.css; document.head.append(st); document.body.innerHTML = G.body;
     for (const [f, s] of G.js) { const t = document.createElement('script'); t.textContent = s + '\n//# sourceURL=' + f; document.body.append(t); }
