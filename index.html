@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Star Colonies</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0612">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Lilita+One&family=Rubik:wght@500;600;700;800&family=Bowlby+One&family=Share+Tech+Mono&display=swap">
+<style id="portaCss">
+html, body { margin: 0; height: 100%; background: #0a0612; }
+#porta { position: fixed; inset: 0; overflow: auto; display: grid; color: #fff1dc; font: 500 16px/1.4 Rubik, system-ui, sans-serif; background: radial-gradient(circle at 88% 112%, #ff9a5a 0, #c4502a 22%, #5a1f1c 38%, transparent 38.4%), radial-gradient(circle at 88% 112%, rgba(255, 130, 70, .35) 38%, transparent 56%), radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 62%, #cfe4ff, transparent), radial-gradient(1.5px 1.5px at 44% 10%, #ffe2c0, transparent), radial-gradient(1px 1px at 63% 34%, #fff, transparent), radial-gradient(1.5px 1.5px at 81% 14%, #cfe4ff, transparent), radial-gradient(1px 1px at 8% 86%, #fff, transparent), radial-gradient(1px 1px at 93% 48%, #fff, transparent), #0a0612; }
+#porta form { margin: auto; box-sizing: border-box; width: min(420px, 100%); padding: 20px max(20px, env(safe-area-inset-left)); display: grid; gap: 10px; text-align: center; }
+#porta h1 { margin: 0; font: 700 32px/1.1 "Chakra Petch", Rubik, sans-serif; letter-spacing: .06em; }
+#porta .uc { margin: 0; font: 700 19px/1.2 "Chakra Petch", Rubik, sans-serif; color: #ffc83d; }
+#porta label { font-weight: 600; }
+#porta .f { display: flex; gap: 8px; }
+#porta input { flex: 1; min-width: 0; min-height: 50px; box-sizing: border-box; padding: 0 14px; font: 600 18px Rubik, system-ui, sans-serif; color: #fff; background: rgba(10, 6, 18, .8); border: 2px solid #8b7fa8; border-radius: 12px; }
+#porta button { min-height: 50px; border-radius: 12px; font: 700 17px Rubik, system-ui, sans-serif; cursor: pointer; }
+#porta .v { padding: 0 12px; font-size: 14px; color: #fff1dc; background: rgba(10, 6, 18, .8); border: 2px solid #8b7fa8; }
+#porta .go { border: 0; color: #1e0d06; background: #ff8a3d; } #porta .go:disabled { opacity: .6; }
+#porta :focus-visible { outline: 3px solid #59d8ff; outline-offset: 2px; }
+#msg { margin: 0; min-height: 1.4em; font-weight: 600; } #msg.no { color: #ffb3aa; }
+#porta small { font-size: 13px; color: #d9cbd6; }
+@media (max-height: 380px) { #porta form { gap: 6px; padding-top: 8px; padding-bottom: 8px; } #porta h1 { font-size: 24px; } #porta input, #porta button { min-height: 44px; } }
+</style>
+</head>
+<body>
+<main id="porta"><form id="pf">
+  <h1>STAR COLONIES</h1>
+  <p class="uc">Gioco under construction</p>
+  <label for="pw">Password admin necessaria</label>
+  <div class="f"><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button class="v" type="button" id="see" aria-pressed="false">Mostra</button></div>
+  <button class="go" id="ok">Invio</button>
+  <p id="msg" role="status"></p>
+  <small>Versione del 30 dicembre 2026</small>
+</form></main>
+<script>
+'use strict';
+{
+  const LOCK = {"iter":1000000,"salt":"1z13AcK/LpC72Xm9J4+Wdw==","key":"Ew89Hycb12zQNKRK9dYHulcG8lPe0ZsLUyUVULubx72x3gLUlf15wpLsLskW8vfbmXEKNWxyrlF2Ga2T"};
+  const CORE = '1f5dc8c9a8f367cf94c9.bin', $ = id => document.getElementById(id), msg = (t, no) => { $('msg').textContent = t; $('msg').className = no ? 'no' : ''; };
+  const un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), te = new TextEncoder();
+  const get = async id => { for (let i = 0; ; i++) try { const r = await fetch('dati/' + id); if (!r.ok) throw Error(r.status); return new Uint8Array(await r.arrayBuffer()); } catch (e) { if (i > 1) throw e; await new Promise(k => setTimeout(k, 800 * (i + 1))); } };
+  const dec = (key, u, name) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12), additionalData: te.encode(name) }, key, u.subarray(12));
+  const able = window.crypto && crypto.subtle && window.DecompressionStream; let core = null, busy = 0;
+  const load = () => core = core || get(CORE).catch(e => { core = null; throw e; });
+  if (able) load().catch(() => { }); else msg('Questo browser è troppo vecchio per il gioco: aggiornalo o usa Chrome.', 1);
+
+  $('see').onclick = () => { const s = $('pw').type === 'password'; $('pw').type = s ? 'text' : 'password'; $('see').textContent = s ? 'Nascondi' : 'Mostra'; $('see').setAttribute('aria-pressed', s); $('pw').focus(); };
+  $('pf').onsubmit = async e => {
+    e.preventDefault(); if (busy || !able) return; const pw = $('pw').value.trim().normalize('NFC'); if (!pw) return; busy = 1; $('ok').disabled = true; msg('Controllo la password…');
+    let key = null;
+    try {
+      const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: un(LOCK.salt), iterations: LOCK.iter }, await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      key = await crypto.subtle.importKey('raw', await dec(k, un(LOCK.key), 'key'), 'AES-GCM', false, ['decrypt']);
+    } catch (x) { msg('Password sbagliata. Riprova.', 1); $('pw').select(); }
+    if (key) try {
+      msg('Carico il gioco…'); const z = await dec(key, await load(), CORE); start(key, JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()));
+      return;
+    } catch (x) { console.error(x); core = null; msg('Il gioco non si è caricato. Controlla la connessione, ricarica la pagina e riprova.', 1); }
+    busy = 0; $('ok').disabled = false;
+  };
+
+  function start(key, G) {
+    const url = {}, film = {}; for (const f in G.img) url[f] = URL.createObjectURL(new Blob([un(G.img[f])], { type: 'image/webp' }));
+    const getFilm = f => film[f] = film[f] || get(G.files[f]).then(u => dec(key, u, G.files[f])).then(b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' }))).catch(e => { delete film[f]; throw e; });
+    window.SC = { img: f => url[f] || '', video(v, f) { getFilm(f).then(u => { v.src = u; }, () => v.dispatchEvent(new Event('error'))); } };
+    $('pw').blur(); $('porta').remove(); $('portaCss').remove();
+    const st = document.createElement('style'); st.textContent = G.css; document.head.append(st); document.body.innerHTML = G.body;
+    for (const [f, s] of G.js) { const t = document.createElement('script'); t.textContent = s + '\n//# sourceURL=' + f; document.body.append(t); }
+    let has = null; try { has = localStorage.getItem('galaxy.save'); } catch (e) { } if (!has) getFilm('video/inizio.mp4').catch(() => { });
+    // su telefono e tablet si gioca a tutto schermo: serve un tocco, quindi parte con i due pulsanti d'inizio
+    if (matchMedia('(pointer: coarse)').matches) for (const b of ['bootStart', 'bootContinue']) $(b).addEventListener('click', () => { const d = document.documentElement; if (document.fullscreenElement || !d.requestFullscreen) return; d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => { }); });
+  }
+}
+</script>
+</body>
+</html>
