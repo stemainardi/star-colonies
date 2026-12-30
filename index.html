@@ -44,7 +44,7 @@ html, body { margin: 0; height: 100%; background: #0a0612; }
 'use strict';
 {
   const LOCK = {"iter":1000000,"salt":"1z13AcK/LpC72Xm9J4+Wdw==","key":"Ew89Hycb12zQNKRK9dYHulcG8lPe0ZsLUyUVULubx72x3gLUlf15wpLsLskW8vfbmXEKNWxyrlF2Ga2T"};
-  const CORE = '1f5dc8c9a8f367cf94c9.bin', $ = id => document.getElementById(id), msg = (t, no) => { $('msg').textContent = t; $('msg').className = no ? 'no' : ''; };
+  const CORE = 'f36a7e42ab4ad9294ec1.bin', $ = id => document.getElementById(id), msg = (t, no) => { $('msg').textContent = t; $('msg').className = no ? 'no' : ''; };
   const un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), te = new TextEncoder();
   const get = async id => { for (let i = 0; ; i++) try { const r = await fetch('dati/' + id); if (!r.ok) throw Error(r.status); return new Uint8Array(await r.arrayBuffer()); } catch (e) { if (i > 1) throw e; await new Promise(k => setTimeout(k, 800 * (i + 1))); } };
   const dec = (key, u, name) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12), additionalData: te.encode(name) }, key, u.subarray(12));
