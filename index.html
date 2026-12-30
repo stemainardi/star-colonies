@@ -75,8 +75,17 @@ html, body { margin: 0; height: 100%; background: #0a0612; }
     const st = document.createElement('style'); st.textContent = G.css; document.head.append(st); document.body.innerHTML = G.body;
     for (const [f, s] of G.js) { const t = document.createElement('script'); t.textContent = s + '\n//# sourceURL=' + f; document.body.append(t); }
     let has = null; try { has = localStorage.getItem('galaxy.save'); } catch (e) { } if (!has) getFilm('video/inizio.mp4').catch(() => { });
-    // su telefono e tablet si gioca a tutto schermo: serve un tocco, quindi parte con i due pulsanti d'inizio
-    if (matchMedia('(pointer: coarse)').matches) for (const b of ['bootStart', 'bootContinue']) $(b).addEventListener('click', () => { const d = document.documentElement; if (document.fullscreenElement || !d.requestFullscreen) return; d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => { }); });
+    // su telefono e tablet si gioca a tutto schermo. Il browser lo concede solo dopo un tocco e lo toglie quando si passa a un'altra app:
+    // si chiede al primo tocco e di nuovo al ritorno. Se invece lo chiude chi gioca, non si insiste: resta un pulsante per qualche secondo, poi il menu.
+    const d = document.documentElement; if (!matchMedia('(pointer: coarse)').matches || !d.requestFullscreen || !document.fullscreenEnabled || matchMedia('(display-mode: fullscreen)').matches) return;
+    let want = 1, fails = 0, away = -1e9, meant = 0, timer; const pill = document.createElement('button'), quit = document.exitFullscreen.bind(document);
+    pill.textContent = 'Schermo intero'; pill.id = 'pieno'; pill.hidden = true; pill.style.cssText = 'position:fixed;z-index:9999;left:50%;top:50%;transform:translate(-50%,-50%);min-height:52px;padding:0 24px;border:2px solid #1e0d06;border-radius:26px;font:700 17px Rubik,system-ui,sans-serif;color:#1e0d06;background:#ffc83d'; document.body.append(pill);
+    const go = () => { want = 0; d.requestFullscreen({ navigationUI: 'hide' }).then(() => { fails = 0; }, () => { want = ++fails < 3 ? 1 : 0; }); };
+    document.exitFullscreen = () => { meant = 1; return quit(); };
+    pill.onclick = e => { e.stopPropagation(); pill.hidden = true; if (!document.fullscreenElement) go(); };
+    addEventListener('click', e => { if (want && !document.fullscreenElement && e.target !== pill && !/INPUT|TEXTAREA/.test(e.target.tagName)) go(); }, true);
+    document.addEventListener('visibilitychange', () => { away = performance.now(); });
+    document.addEventListener('fullscreenchange', () => { clearTimeout(timer); pill.hidden = true; if (document.fullscreenElement) { want = 0; return; } if (meant) { meant = 0; return; } setTimeout(() => { if (document.fullscreenElement) return; if (document.hidden || performance.now() - away < 2500) { want = 1; return; } pill.hidden = false; timer = setTimeout(() => { pill.hidden = true; }, 8000); }, 500); });
   }
 }
 </script>
